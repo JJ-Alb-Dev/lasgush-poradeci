@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com 'unsafe-inline'; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://docs.google.com https://drive.google.com;">
+
+  <title>Paneli i Studentit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    :root {
+      --background-light: #f7f4ec;
+      --surface-light: #fffdf8;
+      --text-light: #2c221c;
+      --text-muted-light: #5d4e44;
+      --background-dark: #141210;
+      --text-dark: #ebe7e1;
+      --text-muted-dark: #b5aaa2;
+      --primary-color: #6d4c41;
+      --primary-hover: #5c4036;
+      --secondary-color: #ece8df;
+      --surface-dark: #1c1917;
+      --surface-elevated-dark: #252220;
+      --border-light: rgba(62, 39, 35, 0.14);
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --shadow-xs: 0 1px 2px rgba(44, 34, 28, 0.06);
+      --shadow-sm: 0 2px 10px rgba(44, 34, 28, 0.07);
+      --shadow-md: 0 8px 28px rgba(44, 34, 28, 0.1);
+      --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-pill: 999em;
+      --transition-fast: 0.18s ease;
+      --transition-theme: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      --focus-ring: 2px solid var(--primary-color);
+      --focus-offset: 2px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 400;
+      background-color: var(--background-light);
+      color: var(--text-light);
+      margin: 0;
+      padding:
+        max(12px, env(safe-area-inset-top, 0))
+        max(12px, env(safe-area-inset-right, 0))
+        max(24px, env(safe-area-inset-bottom, 0))
+        max(12px, env(safe-area-inset-left, 0));
+      transition: var(--transition-theme);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      opacity: 0;
+      animation: containerFadeIn 0.8s ease-out forwards;
+    }
+
+    body.dark-mode {
+      background-color: var(--background-dark);
+      color: var(--text-dark);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(10px, 3vw, 16px);
+      text-align: left;
+    }
+
+    header {
+      margin-bottom: clamp(1rem, 3vw, 1.5rem);
+      animation: fadeIn 1s ease-out;
+      padding-top: 52px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      margin: 0 0 0.35rem;
+      color: var(--text-light);
+      line-height: 1.2;
+    }
+
+    body.dark-mode header h1 { color: var(--text-dark); }
+
+    header .datetime {
+      color: var(--text-muted-light);
+      font-size: clamp(0.9375rem, 2.2vw, 1rem);
+      margin: 0;
+    }
+
+    body.dark-mode header .datetime { color: var(--text-muted-dark); }
+
+    #global-status {
+      margin-top: 0.75rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-muted-light);
+      min-height: 1.35em;
+    }
+
+    body.dark-mode #global-status { color: var(--text-muted-dark); }
+
+    .toggle-btn,
+    .dark-mode-toggle {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 0));
+      padding: 12px 14px;
+      min-height: 44px;
+      min-width: 44px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      z-index: 999;
+      background: var(--primary-color);
+      color: white;
+      transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+      box-shadow: var(--shadow-sm);
+      font-size: 1rem;
+    }
+
+    .toggle-btn { left: max(12px, env(safe-area-inset-left, 0)); }
+    .dark-mode-toggle { right: max(12px, env(safe-area-inset-right, 0)); }
+
+    .toggle-btn:hover,
+    .dark-mode-toggle:hover {
+      background: var(--primary-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .toggle-btn:active,
+    .dark-mode-toggle:active { transform: scale(0.97); }
+
+    .toggle-btn:focus-visible,
+    .dark-mode-toggle:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    body.dark-mode .toggle-btn,
+    body.dark-mode .dark-mode-toggle {
+      box-shadow: var(--shadow-dark);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -100%;
+      width: min(280px, 88vw);
+      height: 100%;
+      background-color: #3e2723;
+      color: white;
+      padding-top: 72px;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 998;
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidebar.open { left: 0; }
+
+    .sidebar button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 14px 18px;
+      min-height: 48px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.92);
+      cursor: pointer;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: inherit;
+    }
+
+    .sidebar button:hover { background-color: rgba(255, 255, 255, 0.08); }
+    .sidebar button:active { background-color: rgba(255, 255, 255, 0.12); }
+    .sidebar button:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.85);
+      outline-offset: -2px;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 997;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-overlay.active { display: block; }
+
+    .search-container { margin: 12px auto; max-width: 640px; width: 100%; }
+
+    .search-container label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted-light);
+    }
+
+    body.dark-mode .search-container label { color: var(--text-muted-dark); }
+
+    input[type="text"],
+    select {
+      font-family: inherit;
+      font-size: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(62, 39, 35, 0.18);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    input[type="text"] {
+      padding: 12px 16px;
+      width: 100%;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      box-shadow: var(--shadow-xs);
+      background: var(--surface-light);
+      color: var(--text-light);
+    }
+
+    body.dark-mode input[type="text"] {
+      background: var(--surface-elevated-dark);
+      border-color: var(--border-dark);
+      color: var(--text-dark);
+    }
+
+    input[type="text"]:focus-visible {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(109, 76, 65, 0.18);
+    }
+
+    .filter-container {
+      margin: 16px 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 10px;
+      background: var(--surface-light);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-xs);
+    }
+
+    body.dark-mode .filter-container {
+      background: var(--surface-dark);
+      border-color: var(--border-dark);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--secondary-color);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      border: 1px solid var(--border-light);
+      flex: 1 1 auto;
+      min-width: min(100%, 200px);
+    }
+
+    body.dark-mode .filter-group {
+      background: var(--surface-elevated-dark);
+      border-color: var(--border-dark);
+    }
+
+    .filter-group label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    select {
+      padding: 10px 8px;
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+      gap: clamp(14px, 3vw, 20px);
+      padding-bottom: 40px;
+    }
+
+    .book {
+      background: var(--surface-light);
+      padding: clamp(16px, 3vw, 20px);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    body.dark-mode .book {
+      background: var(--surface-dark);
+      border-color: var(--border-dark);
+      color: var(--text-dark);
+      box-shadow: none;
+    }
+
+    .book h3 {
+      margin: 0 0 8px 0;
+      color: var(--text-light);
+      font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+      padding-right: 40px;
+      line-height: 1.3;
+    }
+
+    body.dark-mode .book h3 { color: var(--text-dark); }
+
+    .desc {
+      font-size: 0.9375rem;
+      color: var(--text-muted-light);
+      margin-top: 10px;
+      flex-grow: 1;
+      line-height: 1.55;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .desc::-webkit-scrollbar { width: 4px; }
+    .desc::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, 0.2); border-radius: 2px; }
+
+    body.dark-mode .book .desc { color: var(--text-muted-dark); }
+
+    .round-button {
+      margin-top: 14px;
+      border-radius: var(--radius-pill);
+      padding: 14px 16px;
+      min-height: 48px;
+      border: none;
+      cursor: pointer;
+      background: var(--primary-color);
+      color: white;
+      font-weight: 600;
+      width: 100%;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .round-button:hover { background: var(--primary-hover); }
+    .round-button:active { transform: scale(0.98); }
+    .round-button:disabled { background: #9e9e9e; cursor: not-allowed; opacity: 0.85; }
+    .round-button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    .btn-waitlist { background: #f57f17; }
+    .btn-waitlist:hover:not(:disabled) { filter: brightness(1.05); }
+
+    .fav-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: #bdbdbd;
+      padding: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+    }
+
+    .fav-btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .fav-btn.active { color: #e91e63; }
+
+    .rating-container {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    .rating-container .avg-label {
+      font-size: 0.8125rem;
+      color: var(--text-muted-light);
+      margin-left: 4px;
+    }
+
+    body.dark-mode .rating-container .avg-label { color: var(--text-muted-dark); }
+
+    .star-row {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .star-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: none;
+      padding: 6px;
+      min-width: 36px;
+      min-height: 36px;
+      cursor: pointer;
+      color: #bdbdbd;
+      font-size: 1.15rem;
+      line-height: 1;
+      border-radius: var(--radius-sm);
+    }
+
+    .star-btn.active { color: #ffc107; }
+
+    .star-btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    .audio-player { margin-top: 14px; width: 100%; margin-bottom: 4px; }
+
+    audio { width: 100%; height: 40px; }
+
+    .announcement-bar {
+      background: #fff8e6;
+      border-left: 4px solid #ef6c00;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      text-align: left;
+      border-radius: var(--radius-sm);
+      display: none;
+      animation: slideDown 0.5s;
+      font-size: 0.9375rem;
+      border: 1px solid rgba(239, 108, 0, 0.25);
+    }
+
+    body.dark-mode .announcement-bar {
+      background: #2a2218;
+      border-left-color: #ff9800;
+      color: var(--text-dark);
+      border-color: rgba(255, 152, 0, 0.35);
+    }
+
+    .pagination {
+      margin: 20px 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .page-btn {
+      padding: 10px 16px;
+      min-height: 44px;
+      min-width: 44px;
+      border: 1px solid var(--primary-color);
+      background: var(--surface-light);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--primary-color);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    body.dark-mode .page-btn {
+      background: var(--surface-dark);
+      color: #d7ccc8;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .page-btn.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .page-btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    .section-title {
+      font-size: clamp(1.2rem, 3vw, 1.45rem);
+      font-weight: 700;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-light);
+    }
+
+    body.dark-mode .section-title {
+      border-bottom-color: var(--border-dark);
+      color: var(--text-dark);
+    }
+
+    .empty-hint {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted-light);
+      background: rgba(109, 76, 65, 0.06);
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(109, 76, 65, 0.22);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    body.dark-mode .empty-hint {
+      color: var(--text-muted-dark);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .requests-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .requests-toolbar button {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--primary-color);
+      color: white;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      font-size: 0.9375rem;
+      transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .requests-toolbar button:hover { background: var(--primary-hover); }
+
+    .requests-toolbar button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    #requests-live {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted-light);
+      min-height: 1.25em;
+      margin-bottom: 10px;
+    }
+
+    body.dark-mode #requests-live { color: var(--text-muted-dark); }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-xs);
+      background: var(--surface-light);
+    }
+
+    body.dark-mode .table-responsive {
+      border-color: var(--border-dark);
+      background: var(--surface-dark);
+      box-shadow: none;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border: 1px solid var(--border-light);
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 0.9375rem;
+      vertical-align: top;
+    }
+
+    body.dark-mode .history-table th,
+    body.dark-mode .history-table td {
+      border-color: var(--border-dark);
+    }
+
+    .history-table th {
+      background: linear-gradient(180deg, #7e574c 0%, var(--primary-color) 100%);
+      color: white;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    body.dark-mode .history-table tbody tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .history-table tbody tr:nth-child(even) {
+      background-color: rgba(109, 76, 65, 0.04);
+    }
+
+    .borrow-cards {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .history-table-wrap { display: none; }
+      .borrow-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .borrow-card {
+        background: var(--surface-light);
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        box-shadow: var(--shadow-xs);
+      }
+
+      body.dark-mode .borrow-card {
+        background: var(--surface-dark);
+        border-color: var(--border-dark);
+      }
+
+      .borrow-card strong { display: block; margin-bottom: 6px; font-size: 1rem; }
+      .borrow-card .meta { font-size: 0.875rem; color: var(--text-muted-light); margin-bottom: 4px; }
+      body.dark-mode .borrow-card .meta { color: var(--text-muted-dark); }
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-pending { background: #fff3e0; color: #e65100; }
+    .status-approved { background: #e8f5e9; color: #2e7d32; }
+    .status-rejected { background: #ffebee; color: #c62828; }
+    .status-returned { background: #e3f2fd; color: #1565c0; }
+
+    body.dark-mode .status-pending { background: #3d2f18; color: #ffcc80; }
+    body.dark-mode .status-approved { background: #1b3320; color: #a5d6a7; }
+    body.dark-mode .status-rejected { background: #3d2020; color: #ef9a9a; }
+    body.dark-mode .status-returned { background: #1a2e42; color: #90caf9; }
+
+    .overdue-text { color: #c62828; font-weight: 700; }
+
+    body.dark-mode .overdue-text { color: #ff8a80; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes containerFadeIn { to { opacity: 1; } }
+
+    @media (max-width: 600px) {
+      .filter-container { flex-direction: column; }
+      .filter-group { width: 100%; min-width: 0; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="SDash.toggleSidebar()"></div>
+
+  <div class="container">
+    <button type="button" class="toggle-btn" onclick="SDash.toggleSidebar()" aria-label="Hap menynë" aria-controls="sidebar" aria-expanded="false" id="sidebar-open-btn">
+      <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="dark-mode-toggle" onclick="SDash.toggleDarkMode()" aria-label="Ndrysho temën e faqes">
+      <i class="fas fa-moon" aria-hidden="true"></i>
+    </button>
+
+    <div class="sidebar" id="sidebar" role="navigation" aria-label="Navigimi kryesor">
+      <button type="button" onclick="window.location.href='profile.html'"><i class="fas fa-user-cog" aria-hidden="true"></i> Profili im</button>
+      <button type="button" onclick="SDash.showSection('books')"><i class="fas fa-book" aria-hidden="true"></i> Katalogu</button>
+      <button type="button" onclick="SDash.showSection('favorites')"><i class="fas fa-heart" aria-hidden="true"></i> Të preferuarat</button>
+      <button type="button" onclick="SDash.showSection('requests')"><i class="fas fa-clipboard-list" aria-hidden="true"></i> Historiku</button>
+      <div style="flex-grow:1"></div>
+      <button type="button" onclick="SDash.logout()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Dil</button>
+    </div>
+
+    <header>
+      <h1>Mirë se vini, <span id="user-display-name">Nxënës</span></h1>
+      <p class="datetime" id="datetime"></p>
+      <div id="global-status" role="status" aria-live="polite"></div>
+    </header>
+
+    <div id="announcement-area" class="announcement-bar" role="region" aria-label="Njoftimet"></div>
+
+    <main id="main-content">
+    <div id="books-view">
+      <div class="search-container">
+        <label for="search-input">Kërko në katalog</label>
+        <input type="text" id="search-input" placeholder="Titulli, autori…" autocomplete="off" oninput="SDash.resetPageAndFilter()">
+      </div>
+      <div class="filter-container" role="group" aria-label="Filtra katalogu">
+        <div class="filter-group">
+          <i class="fas fa-sort" style="color:#888" aria-hidden="true"></i>
+          <label for="sort-option">Renditja</label>
+          <select id="sort-option" onchange="SDash.resetPageAndFilter()">
+            <option value="title-asc">Titulli (A–ZH)</option>
+            <option value="title-desc">Titulli (ZH–A)</option>
+            <option value="author-asc">Autori (A–ZH)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <i class="fas fa-graduation-cap" style="color:#888" aria-hidden="true"></i>
+          <label for="grade-filter">Klasa</label>
+          <select id="grade-filter" onchange="SDash.resetPageAndFilter()">
+            <option value="all">Të gjitha klasat</option>
+            <option value="1">Klasa 1</option>
+            <option value="2">Klasa 2</option>
+            <option value="3">Klasa 3</option>
+            <option value="4">Klasa 4</option>
+            <option value="5">Klasa 5</option>
+            <option value="6">Klasa 6</option>
+            <option value="7">Klasa 7</option>
+            <option value="8">Klasa 8</option>
+            <option value="9">Klasa 9</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <i class="fas fa-book" style="color:#888" aria-hidden="true"></i>
+          <label for="genre-filter">Zhanri</label>
+          <select id="genre-filter" onchange="SDash.resetPageAndFilter()">
+            <option value="all">Të gjitha zhanret</option>
+            <option value="Roman">Roman</option>
+            <option value="Poezi">Poezi</option>
+            <option value="Histori">Histori</option>
+            <option value="Shkencë">Shkencë</option>
+            <option value="Tjetër">Tjetër</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <i class="fas fa-check-circle" style="color:#888" aria-hidden="true"></i>
+          <label for="availability-filter">Disponueshmëria</label>
+          <select id="availability-filter" onchange="SDash.resetPageAndFilter()">
+            <option value="all">Të gjitha</option>
+            <option value="available">Të lira për huazim</option>
+            <option value="unavailable">Pa kopje të lira</option>
+          </select>
+        </div>
+      </div>
+      <div class="book-list" id="book-list"></div>
+      <nav class="pagination" id="pagination" aria-label="Faqet e katalogut"></nav>
+      <p id="no-books-msg" class="empty-hint" style="display:none;">Nuk u gjet asnjë libër me këto filtra. Provoni të ndryshoni kërkimin ose filtrat.</p>
+    </div>
+
+    <div id="favorites-view" style="display:none" aria-hidden="true">
+      <h2 class="section-title"><i class="fas fa-heart" style="color:#e91e63" aria-hidden="true"></i> Librat e preferuar</h2>
+      <div class="book-list" id="fav-list"></div>
+      <p id="no-fav-msg" class="empty-hint" style="display:none;">Nuk keni ruajtur ende libra të preferuar. Hyni te katalogu dhe prekni zemrën te titulli.</p>
+    </div>
+
+    <div id="requests-view" style="display:none" aria-hidden="true">
+      <h2 class="section-title"><i class="fas fa-history" aria-hidden="true"></i> Historiku i huazimeve</h2>
+      <div class="requests-toolbar" role="toolbar" aria-label="Veprime për historikun">
+        <button type="button" id="export-history-btn" onclick="SDash.exportMyHistoryCSV()" title="Shkarko historikun në një skedar që hapet me Excel">Eksporto historikun (Excel)</button>
+      </div>
+      <div id="requests-live" role="status" aria-live="polite"></div>
+      <div id="request-table-wrap" class="history-table-wrap table-responsive">
+        <table class="history-table" role="table" aria-label="Tabela e kërkesave">
+          <thead>
+            <tr>
+              <th scope="col">Libri</th>
+              <th scope="col">Data e kërkesës</th>
+              <th scope="col">Afati i kthimit</th>
+              <th scope="col">Statusi</th>
+            </tr>
+          </thead>
+          <tbody id="request-table-body"></tbody>
+        </table>
+      </div>
+      <div id="request-cards" class="borrow-cards" aria-live="polite"></div>
+      <p id="no-requests-msg" class="empty-hint" style="display:none;">Ende nuk keni kërkesa për huazim. Kur të dërgoni një kërkesë nga katalogu, ajo do të shfaqet këtu.</p>
+    </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
+    import { getDatabase, ref, get, push, set, remove, onValue, serverTimestamp } from "firebase/database";
+
+    const FIREBASE_RTDB_BASE = "https://library-system-18d69-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBO5IVsYnIo9-HB3x-aFYWo00nQHeTJl-A",
+      authDomain: "library-system-18d69.firebaseapp.com",
+      databaseURL: FIREBASE_RTDB_BASE,
+      projectId: "library-system-18d69",
+      storageBucket: "library-system-18d69.appspot.com",
+      messagingSenderId: "888263371866",
+      appId: "1:888263371866:web:67e59dc03131d3bcfa7c63"
+    };
+
+    const PATH = {
+      books: "books",
+      borrowRequests: "borrow_requests",
+      announcements: "announcements",
+      userProfile: (uid) => `users/${uid}`,
+      userFavorites: (uid) => `users/${uid}/favorites`,
+      bookWaitlist: (bookId) => `books/${bookId}/waitlist`,
+      bookRatings: (bookId) => `books/${bookId}/ratings`
+    };
+
+    const STATUS_LABELS = {
+      pending:  { badge: "Në pritje",     csv: "Në pritje" },
+      approved: { badge: "E miratuar",    csv: "E miratuar" },
+      rejected: { badge: "Refuzuar",      csv: "Refuzuar" },
+      returned: { badge: "E kthyer",      csv: "E kthyer" }
+    };
+
+    const MSG = {
+      loadingBooks: "Po ngarkohet katalogu…",
+      catalogReady: "",
+      catalogEmpty: "Katalogu është bosh për momentin.",
+      loadFailed: "Nuk u ngarkuan të dhënat. Kontrolloni lidhjen dhe rifreskoni faqen.",
+      requestSent: "Kërkesa u dërgua me sukses.",
+      requestError: "Nuk u dërgua kërkesa. Provoni përsëri pas një çasti.",
+      waitAdded: "U regjistruat në radhën e pritjes.",
+      waitError: "Nuk u regjistruat në listë. Provoni përsëri.",
+      rateLimit: "Ju lutemi prisni pak përpara se të dërgoni një kërkesë tjetër.",
+      exportEmpty: "Nuk ka rreshta për eksport.",
+      exportDone: "Skedari u përgatit për shkarkim.",
+      exportFail: "Eksporti nuk përfundoi. Provoni sërish.",
+      confirmBorrow: "Të dërgohet kërkesa për huazimin e «{title}»?",
+      confirmWaitlist: "Të regjistroheni në radhën e pritjes për «{title}»?"
+    };
+
+    const THEME_KEY = "sdash-theme";
+    const LEGACY_THEME_KEY = "theme";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentUser = null;
+    let currentUserName = "Nxënës";
+    let allBooks = [];
+    let userFavorites = new Set();
+    let lastMyRequests = [];
+
+    const ITEMS_PER_PAGE = 8;
+    let currentPage = 1;
+
+    function applyInitialTheme() {
+      let mode = localStorage.getItem(THEME_KEY);
+      if (mode !== "dark" && mode !== "light") {
+        mode = localStorage.getItem(LEGACY_THEME_KEY) === "dark" ? "dark" : "light";
+        localStorage.setItem(THEME_KEY, mode);
+      }
+      const dark = mode === "dark";
+      document.body.classList.toggle("dark-mode", dark);
+      const icon = document.querySelector(".dark-mode-toggle i");
+      if (icon) {
+        icon.classList.remove("fa-moon", "fa-sun");
+        icon.classList.add(dark ? "fa-sun" : "fa-moon");
+      }
+    }
+
+    applyInitialTheme();
+
+    function setGlobalStatus(text) {
+      const el = document.getElementById("global-status");
+      if (el) el.textContent = text || "";
+    }
+
+    function setRequestsLive(text) {
+      const el = document.getElementById("requests-live");
+      if (el) el.textContent = text || "";
+    }
+
+    function toEpochMs(ts) {
+      if (ts == null || ts === "") return NaN;
+      if (typeof ts === "number") {
+        if (!Number.isFinite(ts)) return NaN;
+        return ts > 1e12 ? ts : ts * 1000;
+      }
+      if (typeof ts === "object") {
+        if (typeof ts.seconds === "number") return ts.seconds * 1000;
+        if (typeof ts._seconds === "number") return ts._seconds * 1000;
+      }
+      const d = Date.parse(String(ts));
+      return Number.isFinite(d) ? d : NaN;
+    }
+
+    function formatHistoryDate(ts) {
+      const ms = toEpochMs(ts);
+      if (!Number.isFinite(ms)) return "—";
+      const d = new Date(ms);
+      return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("sq-AL", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function normalizeStatusKey(status) {
+      return (status != null ? String(status) : "").toLowerCase().trim();
+    }
+
+    function statusPresentation(status) {
+      const key = normalizeStatusKey(status);
+      if (STATUS_LABELS[key]) return { key, label: STATUS_LABELS[key].badge, csv: STATUS_LABELS[key].csv };
+      const raw = status != null && String(status).trim() !== "" ? String(status).trim() : "";
+      return { key: "other", label: raw || "—", csv: raw || "" };
+    }
+
+    function statusBadgeClass(key) {
+      if (key === "approved") return "status-approved";
+      if (key === "rejected") return "status-rejected";
+      if (key === "returned") return "status-returned";
+      if (key === "pending") return "status-pending";
+      return "status-pending";
+    }
+
+    function ratingToNumber(v) {
+      let n = 0;
+      if (typeof v === "number" && Number.isFinite(v)) n = v;
+      else if (v && typeof v === "object" && typeof v.rating === "number" && Number.isFinite(v.rating)) n = v.rating;
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      return Math.min(5, Math.max(0, n));
+    }
+
+    function formatAvgRating(avg) {
+      if (!Number.isFinite(avg) || avg <= 0) return "—";
+      return avg.toFixed(1);
+    }
+
+    function requestSortKey(req) {
+      const t = req && req.timestamp;
+      const ms = toEpochMs(t);
+      return Number.isFinite(ms) ? ms : 0;
+    }
+
+    function updateSidebarAria(open) {
+      const btn = document.getElementById("sidebar-open-btn");
+      const nav = document.getElementById("sidebar");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (nav) nav.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+
+    updateSidebarAria(false);
+
+    function filterBooks() {
+      const searchEl = document.getElementById("search-input");
+      const search = (searchEl && searchEl.value ? searchEl.value : "").toLowerCase();
+      const sort = document.getElementById("sort-option").value;
+      const grade = document.getElementById("grade-filter").value;
+      const genre = document.getElementById("genre-filter").value;
+      const availability = document.getElementById("availability-filter").value;
+
+      let filtered = allBooks.filter((book) => {
+        const matchSearch =
+          (book.title || "").toLowerCase().includes(search) ||
+          (book.author || "").toLowerCase().includes(search);
+
+        const matchGrade = grade === "all" || String(book.recommended) === String(grade);
+
+        const matchGenre = genre === "all" || book.genre === genre;
+
+        const qty = parseInt(book.quantity, 10) || 0;
+        let matchAvailability = true;
+        if (availability === "available") matchAvailability = qty > 0;
+        if (availability === "unavailable") matchAvailability = qty < 1;
+
+        return matchSearch && matchGrade && matchGenre && matchAvailability;
+      });
+
+      if (sort === "title-asc") filtered.sort((a, b) => (a.title || "").localeCompare(b.title || "", "sq"));
+      else if (sort === "title-desc") filtered.sort((a, b) => (b.title || "").localeCompare(a.title || "", "sq"));
+      else if (sort === "author-asc") filtered.sort((a, b) => (a.author || "").localeCompare(b.author || "", "sq"));
+
+      const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+      const start = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pagedData = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+      renderBookGrid(pagedData, "book-list");
+      renderPagination(totalPages);
+
+      const emptyCat = document.getElementById("no-books-msg");
+      emptyCat.style.display = filtered.length === 0 ? "block" : "none";
+    }
+
+    const SDash = {
+      PATH,
+      FIREBASE_RTDB_BASE,
+
+      toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("open");
+        const overlay = document.querySelector(".sidebar-overlay");
+        overlay.classList.toggle("active");
+        const open = document.getElementById("sidebar").classList.contains("open");
+        updateSidebarAria(open);
+      },
+
+      toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        const dark = document.body.classList.contains("dark-mode");
+        localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+        const icon = document.querySelector(".dark-mode-toggle i");
+        icon.classList.remove("fa-moon", "fa-sun");
+        icon.classList.add(dark ? "fa-sun" : "fa-moon");
+      },
+
+      logout() {
+        signOut(auth).then(() => { window.location.href = "login.html"; });
+      },
+
+      showSection(section) {
+        const views = ["books", "requests", "favorites"];
+        views.forEach((s) => {
+          const el = document.getElementById(`${s}-view`);
+          const show = s === section;
+          el.style.display = show ? "block" : "none";
+          el.setAttribute("aria-hidden", show ? "false" : "true");
+        });
+        if (section === "favorites") renderFavorites();
+        if (section === "requests") renderRequestsFromCache();
+        document.getElementById("sidebar").classList.remove("open");
+        document.querySelector(".sidebar-overlay").classList.remove("active");
+        updateSidebarAria(false);
+      },
+
+      resetPageAndFilter() {
+        currentPage = 1;
+        filterBooks();
+      },
+
+      async toggleFav(bookId) {
+        if (userFavorites.has(bookId)) {
+          await remove(ref(db, `${PATH.userFavorites(currentUser.uid)}/${bookId}`));
+        } else {
+          await set(ref(db, `${PATH.userFavorites(currentUser.uid)}/${bookId}`), true);
+        }
+      },
+
+      async rateBook(bookId, rating) {
+        await set(ref(db, `${PATH.bookRatings(bookId)}/${currentUser.uid}`), rating);
+      },
+
+      async requestBook(title, bookId) {
+        const lastReq = localStorage.getItem("lastRequest");
+        if (lastReq && Date.now() - parseInt(lastReq, 10) < 60000) {
+          alert(MSG.rateLimit);
+          setGlobalStatus(MSG.rateLimit);
+          return;
+        }
+
+        const msg = MSG.confirmBorrow.replace("{title}", title);
+        if (!confirm(msg)) return;
+
+        const requestData = {
+          bookId,
+          bookTitle: title,
+          userId: currentUser.uid,
+          username: currentUserName,
+          status: "pending",
+          timestamp: serverTimestamp()
+        };
+
+        try {
+          await push(ref(db, PATH.borrowRequests), requestData);
+          localStorage.setItem("lastRequest", Date.now().toString());
+          alert(MSG.requestSent);
+          setGlobalStatus(MSG.requestSent);
+          SDash.showSection("requests");
+        } catch (e) {
+          console.error(e);
+          alert(MSG.requestError);
+          setGlobalStatus(MSG.requestError);
+        }
+      },
+
+      async joinWaitlist(bookId, title) {
+        const msg = MSG.confirmWaitlist.replace("{title}", title);
+        if (!confirm(msg)) return;
+        try {
+          await set(ref(db, `${PATH.bookWaitlist(bookId)}/${currentUser.uid}`), true);
+          alert(MSG.waitAdded);
+          setGlobalStatus(MSG.waitAdded);
+        } catch (e) {
+          console.error(e);
+          alert(MSG.waitError);
+          setGlobalStatus(MSG.waitError);
+        }
+      },
+
+      exportMyHistoryCSV() {
+        try {
+          if (!lastMyRequests.length) {
+            alert(MSG.exportEmpty);
+            return;
+          }
+          const header = ["Libri", "Data e kërkesës", "Afati i kthimit", "Statusi"];
+          const rows = lastMyRequests.map((r) => [
+            r.bookTitle || "",
+            formatHistoryDate(r.timestamp),
+            r.dueLabel || "",
+            r.statusCsv || ""
+          ]);
+          const csv = rowsToCSV([header, ...rows]);
+          downloadCSV(`historiku-huazimeve_${timestampForFilename()}.csv`, csv);
+          setRequestsLive(MSG.exportDone);
+        } catch (err) {
+          console.error(err);
+          alert(MSG.exportFail);
+          setRequestsLive(MSG.exportFail);
+        }
+      }
+    };
+
+    function csvEscape(value) {
+      if (value === null || value === undefined) return "";
+      const str = String(value);
+      const mustQuote = /[",\r\n;]/.test(str);
+      const escaped = str.replace(/"/g, '""');
+      return mustQuote ? `"${escaped}"` : escaped;
+    }
+
+    function rowsToCSV(rows) {
+      return rows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
+    }
+
+    function timestampForFilename() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    function downloadCSV(filename, csvContent) {
+      const BOM = "\uFEFF";
+      const blob = new Blob([BOM + csvContent], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function escapeHtml(text) {
+      return text ? text.toString().replace(/</g, "&lt;").replace(/>/g, "&gt;") : "";
+    }
+
+    function escapeJsQuoted(text) {
+      return String(text ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
+    }
+
+    function convertDriveLink(link) {
+      if (!link) return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /id=([a-zA-Z0-9_-]+)/,
+        /\/open\?id=([a-zA-Z0-9_-]+)/
+      ];
+      for (const pattern of patterns) {
+        const match = link.match(pattern);
+        if (match && match[1]) {
+          return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+        }
+      }
+      return link;
+    }
+
+    function loadFavorites() {
+      onValue(ref(db, PATH.userFavorites(currentUser.uid)), (snap) => {
+        userFavorites.clear();
+        if (snap.exists()) {
+          const data = snap.val();
+          Object.keys(data).forEach((k) => userFavorites.add(k));
+        }
+        if (document.getElementById("favorites-view").style.display === "block") renderFavorites();
+        else filterBooks();
+      });
+    }
+
+    function loadBooks() {
+      setGlobalStatus(MSG.loadingBooks);
+      onValue(ref(db, PATH.books), (snap) => {
+        if (snap.exists()) {
+          const data = snap.val();
+          allBooks = Object.entries(data).map(([key, val]) => ({ ...val, id: key }));
+          filterBooks();
+          setGlobalStatus(MSG.catalogReady);
+        } else {
+          allBooks = [];
+          filterBooks();
+          setGlobalStatus(MSG.catalogEmpty);
+        }
+      }, () => {
+        setGlobalStatus(MSG.loadFailed);
+      });
+    }
+
+    function renderBookGrid(books, containerId) {
+      const list = document.getElementById(containerId);
+      list.innerHTML = "";
+      books.forEach((book) => {
+        const isFav = userFavorites.has(book.id);
+
+        let avgRating = NaN;
+        let myRating = 0;
+        if (book.ratings) {
+          const nums = Object.values(book.ratings).map(ratingToNumber).filter((n) => n > 0);
+          if (nums.length) {
+            avgRating = nums.reduce((a, b) => a + b, 0) / nums.length;
+          }
+          myRating = ratingToNumber(book.ratings[currentUser.uid]);
+        }
+
+        const qty = parseInt(book.quantity, 10) || 0;
+        const isAvailable = qty > 0;
+        let isOnWaitlist = false;
+        if (book.waitlist && book.waitlist[currentUser.uid]) isOnWaitlist = true;
+
+        let btnHtml = "";
+        const safeTitle = escapeJsQuoted(book.title || "");
+        if (isAvailable) {
+          btnHtml = `<button type="button" class="round-button" onclick="SDash.requestBook('${safeTitle}', '${book.id}')">Kërko huazimin</button>`;
+        } else if (isOnWaitlist) {
+          btnHtml = `<button type="button" class="round-button btn-waitlist" disabled>Jeni në radhë të pritjes</button>`;
+        } else {
+          btnHtml = `<button type="button" class="round-button btn-waitlist" onclick="SDash.joinWaitlist('${book.id}', '${safeTitle}')"><i class="fas fa-clock" aria-hidden="true"></i> Radha e pritjes</button>`;
+        }
+
+        let audioHtml = "";
+        if (book.audioUrl) {
+          const streamLink = convertDriveLink(book.audioUrl);
+          audioHtml = `
+            <div class="audio-player">
+              <audio controls src="${streamLink}" preload="none" title="${escapeHtml(book.title)}">
+              </audio>
+            </div>`;
+        }
+
+        const starsHtml = renderStars(avgRating, myRating, book.id);
+        const avgDisp = formatAvgRating(avgRating);
+
+        const div = document.createElement("div");
+        div.className = "book";
+        div.innerHTML = `
+          <button type="button" class="fav-btn ${isFav ? "active" : ""}" onclick="SDash.toggleFav('${book.id}')" aria-label="${isFav ? "Hiq nga të preferuarat" : "Shto te të preferuarat"}, ${escapeHtml(book.title)}"><i class="fas fa-heart" aria-hidden="true"></i></button>
+          <h3>${escapeHtml(book.title)}</h3>
+          <p><i class="fas fa-user-pen" aria-hidden="true"></i> ${escapeHtml(book.author)}</p>
+          <div class="rating-container" data-book-id="${book.id}">
+             <div class="star-row" role="group" aria-label="Vlerësimi yt për këtë libër">${starsHtml}</div>
+             <span class="avg-label">Mesatarja: <strong>${avgDisp}</strong></span>
+          </div>
+          <p><i class="fas fa-layer-group" aria-hidden="true"></i> ${escapeHtml(book.genre || "—")} · <span aria-label="Kopje të lira">${qty} kopje</span></p>
+          <div class="desc" title="${escapeHtml(book.description)}">${escapeHtml(book.description || "Pa përshkrim")}</div>
+          ${audioHtml}
+          ${btnHtml}
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderStars(avg, myRating, bookId) {
+      let html = "";
+      const filledThrough = myRating > 0 ? myRating : Math.round(Number.isFinite(avg) ? avg : 0);
+      const clampedFill = Math.min(5, Math.max(0, filledThrough));
+      for (let i = 1; i <= 5; i++) {
+        const cls = i <= clampedFill ? "active" : "";
+        html += `<button type="button" class="star-btn ${cls}" aria-label="Vlerëso me ${i} yje" onclick="SDash.rateBook('${bookId}', ${i})"><i class="fas fa-star" aria-hidden="true"></i></button>`;
+      }
+      return html;
+    }
+
+    function renderPagination(total) {
+      const container = document.getElementById("pagination");
+      container.innerHTML = "";
+      if (total <= 1) return;
+
+      for (let i = 1; i <= total; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `page-btn ${i === currentPage ? "active" : ""}`;
+        btn.textContent = String(i);
+        btn.setAttribute("aria-label", `Faqja ${i}`);
+        if (i === currentPage) btn.setAttribute("aria-current", "page");
+        btn.onclick = () => {
+          currentPage = i;
+          filterBooks();
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    function renderFavorites() {
+      const favs = allBooks.filter((b) => userFavorites.has(b.id));
+      renderBookGrid(favs, "fav-list");
+      document.getElementById("no-fav-msg").style.display = favs.length === 0 ? "block" : "none";
+    }
+
+    function renderRequestsFromCache() {
+      const tbody = document.getElementById("request-table-body");
+      const cards = document.getElementById("request-cards");
+      if (!tbody || !lastMyRequests.length) return;
+      tbody.innerHTML = "";
+      cards.innerHTML = "";
+      lastMyRequests.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(row.bookTitle)}</td>
+          <td>${escapeHtml(row.dateRequested)}</td>
+          <td>${row.dueHtml}</td>
+          <td><span class="status-badge ${row.badgeClass}">${escapeHtml(row.statusLabel)}</span></td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement("div");
+        card.className = "borrow-card";
+        card.innerHTML = `
+          <strong>${escapeHtml(row.bookTitle)}</strong>
+          <div class="meta">Kërkesa: ${escapeHtml(row.dateRequested)}</div>
+          ${row.dueHtmlCard ? `<div class="meta">${row.dueHtmlCard}</div>` : ""}
+          <div style="margin-top:10px"><span class="status-badge ${row.badgeClass}">${escapeHtml(row.statusLabel)}</span></div>
+        `;
+        cards.appendChild(card);
+      });
+    }
+
+    function listenToRequests() {
+      onValue(ref(db, PATH.borrowRequests), (snap) => {
+        const tbody = document.getElementById("request-table-body");
+        const cards = document.getElementById("request-cards");
+        const listWrap = document.getElementById("request-table-wrap");
+        const emptyMsg = document.getElementById("no-requests-msg");
+
+        lastMyRequests = [];
+
+        if (tbody) tbody.innerHTML = "";
+        if (cards) cards.innerHTML = "";
+
+        if (!snap.exists()) {
+          emptyMsg.style.display = "block";
+          if (listWrap) listWrap.style.display = "none";
+          setRequestsLive("Nuk ka të dhëna për historikun.");
+          return;
+        }
+
+        const myReqs = [];
+        snap.forEach((c) => {
+          const v = c.val();
+          if (v && v.userId === currentUser.uid) myReqs.push(v);
+        });
+        myReqs.sort((a, b) => requestSortKey(b) - requestSortKey(a));
+
+        if (myReqs.length === 0) {
+          emptyMsg.style.display = "block";
+          if (listWrap) listWrap.style.display = "none";
+          setRequestsLive("Nuk keni ende kërkesa për huazim.");
+          return;
+        }
+
+        emptyMsg.style.display = "none";
+        if (listWrap) listWrap.style.display = "";
+
+        const now = Date.now();
+
+        myReqs.forEach((req) => {
+          const st = statusPresentation(req.status);
+          const badgeClass = statusBadgeClass(st.key === "other" ? "pending" : st.key);
+
+          const dueMs = req.dueDate != null ? toEpochMs(req.dueDate) : NaN;
+          let dueHtml = "—";
+          let dueHtmlCard = "";
+          let dueLabel = "";
+          const approvedish = st.key === "approved";
+
+          if (req.dueDate != null && approvedish && Number.isFinite(dueMs)) {
+            const isOverdue = dueMs < now;
+            const overdueClass = isOverdue ? "overdue-text" : "";
+            const formatted = formatHistoryDate(req.dueDate);
+            dueHtml = `<span class="${overdueClass}">${escapeHtml(formatted)}${isOverdue ? " (vonuar)" : ""}</span>`;
+            dueHtmlCard = `Afati: ${dueHtml}`;
+            dueLabel = formatted + (isOverdue ? " (vonuar)" : "");
+          } else if (req.dueDate != null && approvedish) {
+            dueHtml = `<span>${escapeHtml(formatHistoryDate(req.dueDate))}</span>`;
+            dueHtmlCard = `Afati: ${dueHtml}`;
+            dueLabel = formatHistoryDate(req.dueDate);
+          }
+
+          const dateRequested = formatHistoryDate(req.timestamp);
+
+          const row = {
+            bookTitle: req.bookTitle || "—",
+            dateRequested,
+            dueHtml,
+            dueHtmlCard,
+            statusLabel: st.label,
+            statusCsv: st.csv || st.label,
+            badgeClass,
+            dueLabel,
+            timestamp: req.timestamp
+          };
+          lastMyRequests.push(row);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${escapeHtml(row.bookTitle)}</td>
+            <td>${escapeHtml(dateRequested)}</td>
+            <td>${dueHtml}</td>
+            <td><span class="status-badge ${badgeClass}">${escapeHtml(st.label)}</span></td>
+          `;
+          tbody.appendChild(tr);
+
+          const card = document.createElement("div");
+          card.className = "borrow-card";
+          card.innerHTML = `
+            <strong>${escapeHtml(row.bookTitle)}</strong>
+            <div class="meta">Kërkesa: ${escapeHtml(dateRequested)}</div>
+            ${dueHtmlCard ? `<div class="meta">${dueHtmlCard}</div>` : ""}
+            <div style="margin-top:10px"><span class="status-badge ${badgeClass}">${escapeHtml(st.label)}</span></div>
+          `;
+          cards.appendChild(card);
+        });
+
+        const n = myReqs.length;
+        setRequestsLive(`${n} kërkes${n === 1 ? "ë" : "a"} në historikun tënd.`);
+      }, () => {
+        setRequestsLive(MSG.loadFailed);
+      });
+    }
+
+    function listenToAnnouncements() {
+      onValue(ref(db, PATH.announcements), (snap) => {
+        const area = document.getElementById("announcement-area");
+        if (snap.exists()) {
+          const anns = [];
+          snap.forEach((c) => anns.push(c.val()));
+          anns.sort((a, b) => {
+            const ma = toEpochMs(a && a.date);
+            const mb = toEpochMs(b && b.date);
+            const va = Number.isFinite(ma) ? ma : 0;
+            const vb = Number.isFinite(mb) ? mb : 0;
+            return vb - va;
+          });
+          const latest = anns[0];
+          if (latest && (latest.title || latest.body)) {
+            area.innerHTML = `<strong><i class="fas fa-bullhorn" aria-hidden="true"></i> Njoftim: ${escapeHtml(latest.title || "")}</strong><p style="margin:8px 0 0;">${escapeHtml(latest.body || "")}</p>`;
+            area.style.display = "block";
+          } else {
+            area.style.display = "none";
+          }
+        } else {
+          area.style.display = "none";
+        }
+      });
+    }
+
+    function tickDatetime() {
+      const el = document.getElementById("datetime");
+      if (el) {
+        el.textContent = new Date().toLocaleString("sq-AL", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+    }
+    tickDatetime();
+    setInterval(tickDatetime, 60000);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        get(ref(db, PATH.userProfile(user.uid))).then((snap) => {
+          if (snap.exists()) {
+            currentUserName = snap.val().username || "Nxënës";
+            document.getElementById("user-display-name").textContent = currentUserName;
+          }
+        });
+        loadBooks();
+        loadFavorites();
+        listenToRequests();
+        listenToAnnouncements();
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    window.SDash = SDash;
+  </script>
+</body>
+</html>

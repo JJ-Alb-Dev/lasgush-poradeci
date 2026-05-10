@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profili Im</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Nunito, sans-serif; background: #F5F1E3; color: #3E2723; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #fff; padding: 2rem; border-radius: 12px; max-width: 420px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    a { color: #6D4C41; font-weight: 600; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="card">
+    <h1 style="margin-top:0;font-size:1.35rem;">Profili Im</h1>
+    <p id="profile-info">Duke ngarkuar…</p>
+    <p><a href="sdashboard.html">← Kthehu te paneli</a></p>
+  </div>
+  <script type="module">
+    import { initializeApp } from "firebase/app";
+    import { getAuth, onAuthStateChanged } from "firebase/auth";
+    import { getDatabase, ref, get } from "firebase/database";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBO5IVsYnIo9-HB3x-aFYWo00nQHeTJl-A",
+      authDomain: "library-system-18d69.firebaseapp.com",
+      databaseURL: "https://library-system-18d69-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "library-system-18d69",
+      storageBucket: "library-system-18d69.appspot.com",
+      messagingSenderId: "888263371866",
+      appId: "1:888263371866:web:67e59dc03131d3bcfa7c63"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const el = document.getElementById('profile-info');
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      try {
+        const snap = await get(ref(db, `users/${user.uid}`));
+        const u = snap.exists() ? snap.val() : {};
+        const name = u.username || user.email || 'Përdorues';
+        el.innerHTML = `<strong>${name}</strong><br><span style="opacity:.85">${user.email || ''}</span>`;
+      } catch (e) {
+        console.error(e);
+        el.textContent = 'Nuk u lexuan të dhënat e profilit.';
+      }
+    });
+  </script>
+</body>
+</html>

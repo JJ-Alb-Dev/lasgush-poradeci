@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="sq">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paneli i Mësuesit - Menaxhimi i Bibliotekës</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+  {
+    "imports": {
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"
+    }
+  }
+  </script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --background-light: #f7f4ec;
+      --surface-light: #fffdf8;
+      --text-light: #2c221c;
+      --text-muted-light: #5d4e44;
+      --background-dark: #141210;
+      --text-dark: #ebe7e1;
+      --text-muted-dark: #b5aaa2;
+      --primary-color: #6d4c41;
+      --primary-hover: #5c4036;
+      --secondary-color: #ece8df;
+      --surface-dark: #1c1917;
+      --surface-elevated-dark: #252220;
+      --border-light: rgba(62, 39, 35, 0.14);
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --shadow-xs: 0 1px 2px rgba(44, 34, 28, 0.06);
+      --shadow-sm: 0 2px 10px rgba(44, 34, 28, 0.07);
+      --shadow-md: 0 8px 28px rgba(44, 34, 28, 0.1);
+      --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-pill: 999em;
+      --transition-fast: 0.18s ease;
+      --transition-theme: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      --focus-ring: 2px solid var(--primary-color);
+      --focus-offset: 2px;
+      --chart-1: #6d4c41;
+      --chart-2: #8d6e63;
+      --chart-3: #a1887f;
+      --chart-4: #795548;
+      --chart-5: #5d4037;
+      --chart-6: #4e342e;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 400;
+      background-color: var(--background-light);
+      color: var(--text-light);
+      padding:
+        max(16px, env(safe-area-inset-top, 0))
+        max(16px, env(safe-area-inset-right, 0))
+        max(24px, env(safe-area-inset-bottom, 0))
+        max(16px, env(safe-area-inset-left, 0));
+      margin: 0;
+      transition: var(--transition-theme);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .site-header {
+      margin-bottom: clamp(1.25rem, 4vw, 2rem);
+      text-align: center;
+      padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 3vw, 1.5rem);
+      background: var(--surface-light);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.dark-mode .site-header {
+      background: var(--surface-elevated-dark);
+      border-color: var(--border-dark);
+      box-shadow: var(--shadow-dark);
+    }
+
+    .site-header h1 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.5rem;
+      line-height: 1.2;
+      color: var(--text-light);
+    }
+
+    body.dark-mode .site-header h1 {
+      color: var(--text-dark);
+    }
+
+    .site-header p {
+      font-size: clamp(1rem, 2.4vw, 1.125rem);
+      margin: 0;
+      color: var(--text-muted-light);
+      font-weight: 400;
+    }
+
+    body.dark-mode .site-header p {
+      color: var(--text-muted-dark);
+    }
+
+    .section-title {
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    body.dark-mode .section-title {
+      border-bottom-color: var(--border-dark);
+      color: var(--text-dark);
+    }
+
+    .section-lede {
+      font-size: 0.9375rem;
+      opacity: 0.92;
+      max-width: 42rem;
+      margin: 0 0 1rem;
+      color: var(--text-muted-light);
+      line-height: 1.55;
+    }
+
+    body.dark-mode .section-lede {
+      color: var(--text-muted-dark);
+    }
+
+    .panel-card {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: clamp(1rem, 3vw, 1.35rem);
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-xs);
+    }
+
+    body.dark-mode .panel-card {
+      background: var(--surface-dark);
+      border-color: var(--border-dark);
+      box-shadow: none;
+    }
+
+    body.dark-mode {
+      background-color: var(--background-dark);
+      color: var(--text-dark);
+    }
+
+    body.dark-mode table th,
+    body.dark-mode table td {
+      border-color: var(--border-dark);
+    }
+
+    body.dark-mode table th {
+      background: linear-gradient(180deg, #5d433b 0%, #4e342e 100%);
+      color: #fff;
+    }
+
+    body.dark-mode table tbody tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    body.dark-mode table tbody tr {
+      transition: background-color var(--transition-fast);
+    }
+
+    body.dark-mode table tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    body.dark-mode #teacher-book-search,
+    body.dark-mode .form-container input,
+    body.dark-mode .form-container textarea {
+      background-color: var(--surface-elevated-dark);
+      border-color: var(--border-dark);
+      color: var(--text-dark);
+    }
+
+    body.dark-mode .edit-input,
+    body.dark-mode .edit-textarea {
+      background-color: var(--surface-elevated-dark);
+      color: var(--text-dark);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    table tbody tr {
+      transition: background-color var(--transition-fast);
+    }
+
+    table tbody tr:hover {
+      background-color: rgba(109, 76, 65, 0.06);
+    }
+
+    .tab {
+      display: flex;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 4px 10px;
+      margin-left: -4px;
+      margin-right: -4px;
+      padding-left: max(4px, env(safe-area-inset-left, 0));
+      padding-right: max(4px, env(safe-area-inset-right, 0));
+      scrollbar-width: thin;
+      scrollbar-color: rgba(109, 76, 65, 0.35) transparent;
+      mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    }
+
+    .tab::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .tab::-webkit-scrollbar-thumb {
+      background: rgba(109, 76, 65, 0.35);
+      border-radius: var(--radius-pill);
+    }
+
+    body.dark-mode .tab {
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    body.dark-mode .tab::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .tab button {
+      background-color: var(--secondary-color);
+      border: 1px solid transparent;
+      outline: none;
+      cursor: pointer;
+      padding: 12px 18px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-light);
+      border-radius: var(--radius-pill);
+      transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+      flex-shrink: 0;
+      min-height: 44px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-xs);
+    }
+
+    body.dark-mode .tab button {
+      background-color: var(--surface-elevated-dark);
+      color: var(--text-dark);
+      box-shadow: none;
+      border-color: var(--border-dark);
+    }
+
+    body.dark-mode .tab button:hover {
+      background-color: #2f2b28;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .tab button:hover {
+      background-color: #e4dfd4;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab button:active {
+      transform: translateY(0);
+    }
+
+    .tab button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    .tab button.active {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 14px rgba(109, 76, 65, 0.35);
+    }
+
+    body.dark-mode .tab button.active {
+      background: linear-gradient(180deg, #7e574c 0%, var(--primary-color) 100%);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .tabcontent {
+      display: none;
+      padding: 12px 2px 28px;
+      animation: fadeIn 0.45s ease-out;
+    }
+
+    @media (min-width: 600px) {
+      .tabcontent {
+        padding: 8px 4px 32px;
+      }
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      background: var(--surface-light);
+      transition: var(--transition-theme);
+    }
+
+    body.dark-mode .table-responsive {
+      border-color: var(--border-dark);
+      box-shadow: var(--shadow-dark);
+      background: var(--surface-dark);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0;
+    }
+
+    .table-responsive--lg table {
+      min-width: 640px;
+    }
+
+    .table-responsive--sm table {
+      min-width: 280px;
+    }
+
+    table th,
+    table td {
+      border: 1px solid var(--border-light);
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.9375rem;
+      vertical-align: top;
+    }
+
+    body.dark-mode table th,
+    body.dark-mode table td {
+      border-color: var(--border-dark);
+    }
+
+    table th {
+      background: linear-gradient(180deg, #7e574c 0%, var(--primary-color) 100%);
+      color: white;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    table tbody tr:nth-child(even) {
+      background-color: rgba(109, 76, 65, 0.04);
+    }
+
+    body.dark-mode table tbody tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .stats-actions {
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats-actions button {
+      min-height: 44px;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 14px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      position: relative;
+      background: var(--surface-light);
+      border-radius: var(--radius-md);
+      padding: 1rem 0.85rem 1.1rem;
+      text-align: center;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-strip, var(--primary-color)), transparent);
+      opacity: 0.9;
+    }
+
+    .stat-card:nth-child(6n + 1) {
+      --accent-strip: var(--chart-1);
+    }
+
+    .stat-card:nth-child(6n + 2) {
+      --accent-strip: var(--chart-2);
+    }
+
+    .stat-card:nth-child(6n + 3) {
+      --accent-strip: var(--chart-3);
+    }
+
+    .stat-card:nth-child(6n + 4) {
+      --accent-strip: var(--chart-4);
+    }
+
+    .stat-card:nth-child(6n + 5) {
+      --accent-strip: var(--chart-5);
+    }
+
+    .stat-card:nth-child(6n) {
+      --accent-strip: var(--chart-6);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+      border-color: rgba(109, 76, 65, 0.22);
+    }
+
+    body.dark-mode .stat-card {
+      background: var(--surface-dark);
+      border-color: var(--border-dark);
+      box-shadow: none;
+    }
+
+    body.dark-mode .stat-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-card .stat-value {
+      font-size: clamp(1.5rem, 4vw, 1.75rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, var(--primary-color) 0%, #8d6e63 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    body.dark-mode .stat-card .stat-value {
+      background: linear-gradient(135deg, #d7ccc8 0%, #bcaaa4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.8125rem;
+      margin-top: 8px;
+      font-weight: 600;
+      color: var(--text-muted-light);
+      line-height: 1.35;
+    }
+
+    body.dark-mode .stat-card .stat-label {
+      color: var(--text-muted-dark);
+    }
+
+    .analytics-details {
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      background: var(--surface-light);
+      box-shadow: var(--shadow-xs);
+      transition: var(--transition-theme);
+    }
+
+    body.dark-mode .analytics-details {
+      border-color: var(--border-dark);
+      background: var(--surface-dark);
+      box-shadow: none;
+    }
+
+    .analytics-details summary {
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      list-style: none;
+      gap: 10px;
+      transition: background-color var(--transition-fast);
+      user-select: none;
+    }
+
+    .analytics-details summary:hover {
+      background-color: rgba(109, 76, 65, 0.06);
+    }
+
+    body.dark-mode .analytics-details summary:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .analytics-details summary:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: -2px;
+    }
+
+    .analytics-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .analytics-details summary::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--chart-2), var(--chart-1));
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(109, 76, 65, 0.15);
+    }
+
+    body.dark-mode .analytics-details summary::before {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+    }
+
+    .analytics-details[open] summary {
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    body.dark-mode .analytics-details[open] summary {
+      border-bottom-color: var(--border-dark);
+    }
+
+    .analytics-details .details-body {
+      padding: 14px 16px 18px;
+    }
+
+    .chart-hint {
+      font-size: 0.8125rem;
+      color: var(--text-muted-light);
+      margin: 0 0 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(109, 76, 65, 0.06);
+      border-left: 3px solid var(--primary-color);
+      line-height: 1.45;
+    }
+
+    body.dark-mode .chart-hint {
+      color: var(--text-muted-dark);
+      background: rgba(255, 255, 255, 0.05);
+      border-left-color: var(--chart-2);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-muted-light);
+    }
+
+    body.dark-mode .chart-legend {
+      color: var(--text-muted-dark);
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .legend-c1 {
+      background: linear-gradient(145deg, var(--chart-1), var(--chart-2));
+    }
+
+    .legend-c2 {
+      background: linear-gradient(145deg, var(--chart-3), var(--chart-4));
+    }
+
+    .legend-c3 {
+      background: linear-gradient(145deg, var(--chart-5), var(--chart-6));
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      padding: 6px 8px;
+      margin-left: -8px;
+      margin-right: -8px;
+      border-radius: var(--radius-sm);
+      transition: background-color var(--transition-fast);
+    }
+
+    .bar-row:hover {
+      background-color: rgba(109, 76, 65, 0.06);
+    }
+
+    body.dark-mode .bar-row:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .bar-label {
+      flex: 0 0 min(42%, 148px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    body.dark-mode .bar-label {
+      color: var(--text-dark);
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 24px;
+      background: rgba(62, 39, 35, 0.09);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    body.dark-mode .bar-track {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      min-width: 4px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 1px 4px rgba(109, 76, 65, 0.25);
+    }
+
+    .bar-row:nth-child(6n + 1) .bar-fill {
+      background: linear-gradient(90deg, var(--chart-1), var(--chart-2));
+    }
+
+    .bar-row:nth-child(6n + 2) .bar-fill {
+      background: linear-gradient(90deg, var(--chart-3), var(--chart-4));
+    }
+
+    .bar-row:nth-child(6n + 3) .bar-fill {
+      background: linear-gradient(90deg, var(--chart-5), var(--chart-6));
+    }
+
+    .bar-row:nth-child(6n + 4) .bar-fill {
+      background: linear-gradient(90deg, var(--chart-2), var(--chart-1));
+    }
+
+    .bar-row:nth-child(6n + 5) .bar-fill {
+      background: linear-gradient(90deg, var(--chart-4), var(--chart-3));
+    }
+
+    .bar-row:nth-child(6n + 6) .bar-fill {
+      background: linear-gradient(90deg, var(--chart-6), var(--chart-5));
+    }
+
+    .bar-count {
+      flex: 0 0 2.25rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      opacity: 0.95;
+      color: var(--text-muted-light);
+    }
+
+    body.dark-mode .bar-count {
+      color: var(--text-muted-dark);
+    }
+
+    .analytics-empty {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-muted-light);
+      background: rgba(109, 76, 65, 0.06);
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(109, 76, 65, 0.22);
+    }
+
+    body.dark-mode .analytics-empty {
+      color: var(--text-muted-dark);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    #analytics-status-msg {
+      font-size: 0.875rem;
+      margin-bottom: 12px;
+      min-height: 1.25em;
+      color: var(--text-muted-light);
+      font-weight: 600;
+    }
+
+    body.dark-mode #analytics-status-msg {
+      color: var(--text-muted-dark);
+    }
+
+    .form-container {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: clamp(1rem, 3vw, 1.35rem);
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-xs);
+      transition: var(--transition-theme);
+    }
+
+    body.dark-mode .form-container {
+      background: var(--surface-dark);
+      border-color: var(--border-dark);
+      box-shadow: none;
+    }
+
+    .form-container h2 {
+      margin-top: 0;
+    }
+
+    .form-container input,
+    .form-container textarea,
+    .form-container button {
+      width: 100%;
+      max-width: 100%;
+      padding: 12px 14px;
+      margin-top: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(62, 39, 35, 0.18);
+      font-family: inherit;
+      font-size: 1rem;
+      transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background-color var(--transition-fast);
+    }
+
+    .form-container input:first-of-type,
+    .form-container textarea:first-of-type {
+      margin-top: 0;
+    }
+
+    .form-container textarea {
+      height: 100px;
+      resize: vertical;
+      min-height: 88px;
+    }
+
+    .form-container input:hover,
+    .form-container textarea:hover {
+      border-color: rgba(109, 76, 65, 0.35);
+    }
+
+    .form-container input:focus-visible,
+    .form-container textarea:focus-visible {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(109, 76, 65, 0.18);
+    }
+
+    button:not(.tablinks):not(.dark-mode-toggle):not(.edit-button):not(.delete) {
+      cursor: pointer;
+      background-color: var(--primary-color);
+      color: white;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-weight: 600;
+      transition:
+        background-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    button:not(.tablinks):not(.dark-mode-toggle):not(.edit-button):not(.delete):hover {
+      background-color: var(--primary-hover);
+      box-shadow: 0 4px 14px rgba(109, 76, 65, 0.28);
+    }
+
+    button:not(.tablinks):not(.dark-mode-toggle):not(.edit-button):not(.delete):active {
+      transform: scale(0.98);
+    }
+
+    button:not(.tablinks):not(.dark-mode-toggle):focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    button.dark-mode-toggle:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    button.delete {
+      background-color: #c62828;
+      border-color: rgba(0, 0, 0, 0.06);
+    }
+
+    button.delete:hover {
+      background-color: #b71c1c;
+      box-shadow: 0 4px 14px rgba(198, 40, 40, 0.35);
+    }
+
+    table td button {
+      margin: 4px 8px 4px 0;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 0.875rem;
+    }
+
+    table td button:last-child {
+      margin-right: 0;
+    }
+
+    .dark-mode-toggle {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom, 0));
+      right: max(20px, env(safe-area-inset-right, 0));
+      padding: 12px 18px;
+      background: linear-gradient(180deg, #7e574c 0%, var(--primary-color) 100%);
+      color: white;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      z-index: 1000;
+      font-weight: 600;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    body.dark-mode .dark-mode-toggle {
+      box-shadow: var(--shadow-dark);
+    }
+
+    .dark-mode-toggle:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 22px rgba(109, 76, 65, 0.38);
+    }
+
+    .dark-mode-toggle:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 768px) {
+      table.data-table-compact th,
+      table.data-table-compact td {
+        font-size: 0.875rem;
+        padding: 8px 10px;
+      }
+
+      .form-container input,
+      .form-container textarea,
+      .form-container button {
+        font-size: 16px;
+      }
+
+      .dark-mode-toggle {
+        bottom: max(12px, env(safe-area-inset-bottom, 0));
+        right: max(12px, env(safe-area-inset-right, 0));
+        min-height: 44px;
+        padding: 10px 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 380px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #teacher-book-search {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px 14px;
+      border: 1px solid rgba(62, 39, 35, 0.18);
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      font-size: 16px;
+      box-sizing: border-box;
+      background: var(--surface-light);
+      transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+    }
+
+    body.dark-mode #teacher-book-search {
+      background: var(--surface-elevated-dark);
+    }
+
+    #teacher-book-search:hover {
+      border-color: rgba(109, 76, 65, 0.35);
+    }
+
+    #teacher-book-search:focus-visible {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(109, 76, 65, 0.18);
+    }
+
+    .edit-input {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 10px;
+      border: 1px solid rgba(109, 76, 65, 0.45);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .edit-textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 10px;
+      border: 1px solid rgba(109, 76, 65, 0.45);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      min-height: 72px;
+      resize: vertical;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .edit-input:focus-visible,
+    .edit-textarea:focus-visible {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(109, 76, 65, 0.15);
+    }
+
+    .edit-button {
+      padding: 8px 14px;
+      margin-right: 6px;
+      margin-top: 4px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background-color: var(--primary-color);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 40px;
+      transition:
+        background-color var(--transition-fast),
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+    }
+
+    .edit-button.cancel {
+      background-color: var(--secondary-color);
+      color: var(--text-light);
+      border-color: var(--border-light);
+    }
+
+    body.dark-mode .edit-button.cancel {
+      background-color: #3a3634;
+      color: var(--text-dark);
+      border-color: var(--border-dark);
+    }
+
+    .edit-button:hover {
+      background-color: var(--primary-hover);
+      box-shadow: 0 3px 12px rgba(109, 76, 65, 0.22);
+    }
+
+    .edit-button.cancel:hover {
+      background-color: #ddd9d0;
+      box-shadow: none;
+    }
+
+    body.dark-mode .edit-button.cancel:hover {
+      background-color: #484441;
+    }
+
+    .edit-button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+  </style>
+</head>
+
+<body>
+  <button type="button" class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Ndrysho temën">Ndrysho Sfondin</button>
+
+  <header class="site-header">
+    <h1>Paneli i Mësuesit - Menaxhimi i Bibliotekës</h1>
+    <p>Mirë se vini në panelin e menaxhimit të bibliotekës.</p>
+  </header>
+
+  <div class="page-shell">
+  <div class="tab" role="tablist" aria-label="Seksionet e panelit">
+    <button type="button" role="tab" class="tablinks" onclick="openTab(event, 'AddBook')">Shto Libra</button>
+    <button type="button" role="tab" class="tablinks" onclick="openTab(event, 'BorrowRequests')">Kërkesat për Tërheqje</button>
+    <button type="button" role="tab" class="tablinks" onclick="openTab(event, 'BookCatalog')">Katalogu i Librave</button>
+    <button type="button" role="tab" class="tablinks" onclick="openTab(event, 'Statistics')">Statistikat</button>
+    <button type="button" role="tab" class="tablinks" onclick="openTab(event, 'Students')">Nxënësit</button>
+  </div>
+
+  <div id="AddBook" class="tabcontent">
+    <div class="form-container">
+      <h2 class="section-title">Shto/Modifiko Libër</h2>
+      <input type="text" id="add-book-title" placeholder="Titulli i Librit" required>
+      <input type="text" id="add-book-author" placeholder="Autori" required>
+      <input type="text" id="add-book-genre" placeholder="Zhanri">
+      <textarea id="add-book-description" placeholder="Përshkrimi"></textarea>
+      <input type="text" id="add-book-recommended" placeholder="Rekomanduar për">
+      <input type="number" id="add-book-quantity" placeholder="Sasia (Numri i Kopjeve)" required>
+      <button type="button" onclick="addBook()">Shto Libër</button>
+    </div>
+  </div>
+
+  <div id="BorrowRequests" class="tabcontent">
+    <h2 class="section-title">Kërkesat për Tërheqje</h2>
+    <div class="stats-actions" role="toolbar" aria-label="Veprime për kërkesat">
+      <button type="button" onclick="fetchBorrowRequests()" title="Ringarko kërkesat nga baza e të dhënave">Përditëso listën</button>
+      <button type="button" onclick="exportBorrowRequestsCSV()" title="Shkarko kërkesat e shfaqura si skedar CSV (i hapet me Excel)">Eksporto në CSV (Excel)</button>
+    </div>
+    <div id="borrow-requests-status" class="section-lede" aria-live="polite" style="margin-bottom: 0.75rem;"></div>
+    <div class="table-responsive table-responsive--lg">
+    <table id="borrow-requests-table" class="data-table-compact">
+      <thead>
+        <tr>
+          <th>Libri</th>
+          <th>Emri i Nxënësit</th>
+          <th>Klasa</th>
+          <th>Data &amp; Ora</th>
+          <th>Statusi</th>
+          <th>Veprime</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div id="BookCatalog" class="tabcontent">
+    <h2 class="section-title">Katalogu i Librave</h2>
+    <input type="text" id="teacher-book-search" placeholder="Kërko libër..." oninput="searchBooksTeacher()" autocomplete="off">
+    <div class="table-responsive table-responsive--lg">
+    <table id="book-table" class="data-table-compact">
+      <thead>
+        <tr>
+          <th>Titulli</th>
+          <th>Autori</th>
+          <th>Zhanri</th>
+          <th>Përshkrimi</th>
+          <th>Rekomanduar për</th>
+          <th>Sasia</th>
+          <th>Veprime</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div id="Statistics" class="tabcontent">
+    <h2 class="section-title">Statistikat e bibliotekës</h2>
+    <p class="section-lede">Përmbledhje e katalogut dhe e kërkesave për huazim, e përditësuar në kohë reale.</p>
+    <div class="stats-actions" role="toolbar" aria-label="Veprime për statistikat">
+      <button type="button" onclick="loadAnalytics(true)">Përditëso të dhënat</button>
+      <button type="button" onclick="exportBorrowRequestsCSV()" title="Shkarko kërkesat për huazim në një skedar CSV (i hapet me Excel)">Eksporto kërkesat (CSV)</button>
+      <button type="button" onclick="exportBooksCSV()" title="Shkarko katalogun e librave në një skedar CSV (i hapet me Excel)">Eksporto katalogun (CSV)</button>
+    </div>
+    <div id="analytics-status-msg" aria-live="polite"></div>
+    <div id="analytics-cards" class="stats-grid"></div>
+
+    <details class="analytics-details" open>
+      <summary>Kërkesat sipas statusit</summary>
+      <div class="details-body">
+        <p class="chart-hint">Shiritat tregojnë përpjesëtimin relativ ndaj kategoriës më të madhe në këtë grafik (jo totalin e përgjithshëm).</p>
+        <div class="chart-legend" aria-hidden="true">
+          <span><i class="legend-c1"></i> Ngjyra e shiritit ndryshon sipas renditjes</span>
+        </div>
+        <div id="analytics-status-bars"></div>
+      </div>
+    </details>
+
+    <details class="analytics-details" open>
+      <summary>Tituj sipas zhanrit</summary>
+      <div class="details-body">
+        <p class="chart-hint">Çdo shirit përfaqëson numrin e titujve për një zhanër në katalog.</p>
+        <div class="chart-legend" aria-hidden="true">
+          <span><i class="legend-c1"></i> Grup 1</span>
+          <span><i class="legend-c2"></i> Grup 2</span>
+          <span><i class="legend-c3"></i> Grup 3</span>
+        </div>
+        <div id="analytics-genre-bars"></div>
+      </div>
+    </details>
+
+    <details class="analytics-details">
+      <summary>Tituj sipas klasës së rekomanduar</summary>
+      <div class="details-body">
+        <p class="chart-hint">Titujt pa klasë të plotësuar shfaqen si «—».</p>
+        <div class="chart-legend" aria-hidden="true">
+          <span><i class="legend-c1"></i> Grup 1</span>
+          <span><i class="legend-c2"></i> Grup 2</span>
+          <span><i class="legend-c3"></i> Grup 3</span>
+        </div>
+        <div id="analytics-grade-bars"></div>
+      </div>
+    </details>
+  </div>
+
+  <div id="Students" class="tabcontent">
+    <div class="form-container">
+      <h2 class="section-title">Shto/Fshi Nxënës</h2>
+      <input type="text" id="student-name" placeholder="Emri i Nxënësit" required>
+      <input type="text" id="student-class" placeholder="Klasa" required>
+      <button type="button" onclick="addStudent()">Shto Nxënës</button>
+    </div>
+    <h2 class="section-title">Lista e Nxënësve</h2>
+    <div class="table-responsive table-responsive--sm">
+    <table id="students-table" class="data-table-compact">
+      <thead>
+        <tr>
+          <th>Emri</th>
+          <th>Klasa</th>
+          <th>Veprime</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+  </div>
+
+  <script>
+    const FIREBASE_BASE = 'https://library-system-18d69-default-rtdb.europe-west1.firebasedatabase.app';
+    const BOOKS_DB_URL = `${FIREBASE_BASE}/books`;
+    const BORROW_REQUESTS_URL = `${FIREBASE_BASE}/borrow_requests`;
+    const STUDENTS_DB_URL = `${FIREBASE_BASE}/students`;
+
+    const STATUS_LABELS = {
+      pending:  { row: 'Në pritje',     card: 'Në pritje' },
+      approved: { row: 'I/E pranuar',   card: 'Të miratuara' },
+      rejected: { row: 'I/E refuzuar',  card: 'Refuzuar' },
+      returned: { row: 'E kthyer',      card: 'Të kthyera' }
+    };
+
+    let booksData = {};
+    let borrowRequestsData = {};
+    let currentUser = null;
+
+    if (localStorage.getItem('tdash-theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('tdash-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+    }
+
+    function openTab(evt, tabName) {
+      let i, tabcontent, tablinks;
+      tabcontent = document.getElementsByClassName("tabcontent");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+      }
+      tablinks = document.getElementsByClassName("tablinks");
+      for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+      }
+      document.getElementById(tabName).style.display = "block";
+      evt.currentTarget.className += " active";
+
+      if (tabName === 'BookCatalog') {
+        fetchBooks();
+      } else if (tabName === 'BorrowRequests') {
+        fetchBorrowRequests();
+      } else if (tabName === 'Students') {
+        fetchStudents();
+      } else if (tabName === 'Statistics') {
+        loadAnalytics();
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelector('.tab button').click();
+    });
+
+    let editCache = {};
+
+    async function fetchBooks() {
+      try {
+        const response = await fetch(`${BOOKS_DB_URL}.json`);
+        const data = await response.json();
+        booksData = data || {};
+        renderBooks(booksData);
+      } catch (error) {
+        console.error("Gabim gjatë marrjes së librave:", error);
+      }
+    }
+
+    function renderBooks(data) {
+      const bookTableBody = document.querySelector('#book-table tbody');
+      bookTableBody.innerHTML = '';
+      if (data) {
+        Object.entries(data).forEach(([id, book]) => {
+          const row = document.createElement('tr');
+          row.id = "book-row-" + id;
+          row.innerHTML = `
+            <td class="book-title">${book.title}</td>
+            <td class="book-author">${book.author}</td>
+            <td class="book-genre">${book.genre || 'N/A'}</td>
+            <td class="book-description">${book.description || 'N/A'}</td>
+            <td class="book-recommended">${book.recommended || 'N/A'}</td>
+            <td class="book-quantity">${book.quantity || '0'}</td>
+            <td>
+              <button type="button" onclick="editBook('${id}')" class="edit-button">Modifiko</button>
+              <button type="button" onclick="deleteBook('${id}')" class="delete">Fshi</button>
+            </td>`;
+          bookTableBody.appendChild(row);
+        });
+      }
+    }
+
+    function removeDiacritics(str) {
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function searchBooksTeacher() {
+      const query = document.getElementById('teacher-book-search').value.toLowerCase();
+      const normalizedQuery = removeDiacritics(query);
+      const filtered = {};
+      Object.entries(booksData).forEach(([id, book]) => {
+        const combined = removeDiacritics(((book.title || '') + ' ' + (book.author || '') + ' ' + (book.genre || '')).toLowerCase());
+        if (combined.includes(normalizedQuery)) {
+          filtered[id] = book;
+        }
+      });
+      renderBooks(filtered);
+    }
+
+    async function addBook() {
+      const title = document.getElementById('add-book-title').value.trim();
+      const author = document.getElementById('add-book-author').value.trim();
+      const genre = document.getElementById('add-book-genre').value.trim();
+      const description = document.getElementById('add-book-description').value.trim();
+      const recommended = document.getElementById('add-book-recommended').value.trim();
+      const quantity = parseInt(document.getElementById('add-book-quantity').value);
+
+      if (!title || !author || isNaN(quantity)) {
+        alert('Ju lutem plotësoni të gjitha fushat e domosdoshme!');
+        return;
+      }
+
+      const bookData = { title, author, genre, description, recommended, quantity };
+
+      try {
+        await fetch(`${BOOKS_DB_URL}.json`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(bookData)
+        });
+        alert('Libri u shtua me sukses!');
+        fetchBooks();
+      } catch (error) {
+        console.error('Gabim gjatë shtimit të librit:', error);
+      }
+    }
+
+    async function deleteBook(bookId) {
+      if (!confirm('A jeni të sigurt që dëshironi të fshini këtë libër?')) return;
+      try {
+        await fetch(`${BOOKS_DB_URL}/${bookId}.json`, { method: 'DELETE' });
+        alert('Libri u fshi me sukses!');
+        fetchBooks();
+      } catch (error) {
+        console.error('Gabim gjatë fshirjes së librit:', error);
+      }
+    }
+
+    function editBook(bookId) {
+      const row = document.getElementById("book-row-" + bookId);
+      editCache[bookId] = row.innerHTML;
+
+      const title = row.querySelector('.book-title').innerText;
+      const author = row.querySelector('.book-author').innerText;
+      const genre = row.querySelector('.book-genre').innerText;
+      const description = row.querySelector('.book-description').innerText;
+      const recommended = row.querySelector('.book-recommended').innerText;
+      const quantity = row.querySelector('.book-quantity').innerText;
+
+      row.querySelector('.book-title').innerHTML = `<input class="edit-input" type="text" id="edit-title-${bookId}" value="${title}">`;
+      row.querySelector('.book-author').innerHTML = `<input class="edit-input" type="text" id="edit-author-${bookId}" value="${author}">`;
+      row.querySelector('.book-genre').innerHTML = `<input class="edit-input" type="text" id="edit-genre-${bookId}" value="${genre}">`;
+      row.querySelector('.book-description').innerHTML = `<textarea class="edit-textarea" id="edit-description-${bookId}">${description}</textarea>`;
+      row.querySelector('.book-recommended').innerHTML = `<input class="edit-input" type="text" id="edit-recommended-${bookId}" value="${recommended}">`;
+      row.querySelector('.book-quantity').innerHTML = `<input class="edit-input" type="number" id="edit-quantity-${bookId}" value="${quantity}" min="0">`;
+
+      row.cells[6].innerHTML = `
+          <button type="button" class="edit-button" onclick="saveBook('${bookId}')">Ruaj</button>
+          <button type="button" class="edit-button cancel" onclick="cancelEdit('${bookId}')">Anulo</button>`;
+    }
+
+    async function saveBook(bookId) {
+      const updatedData = {
+        title: document.getElementById(`edit-title-${bookId}`).value.trim(),
+        author: document.getElementById(`edit-author-${bookId}`).value.trim(),
+        genre: document.getElementById(`edit-genre-${bookId}`).value.trim(),
+        description: document.getElementById(`edit-description-${bookId}`).value.trim(),
+        recommended: document.getElementById(`edit-recommended-${bookId}`).value.trim(),
+        quantity: parseInt(document.getElementById(`edit-quantity-${bookId}`).value)
+      };
+
+      if (!updatedData.title || !updatedData.author || isNaN(updatedData.quantity)) {
+        alert("Ju lutem plotësoni fushat e domosdoshme!");
+        return;
+      }
+
+      try {
+        await fetch(`${BOOKS_DB_URL}/${bookId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedData)
+        });
+        alert("Libri u përditësua me sukses!");
+        fetchBooks();
+      } catch (error) {
+        console.error("Gabim gjatë përditësimit të librit:", error);
+        alert("Gabim gjatë përditësimit të librit.");
+      }
+    }
+
+    function cancelEdit(bookId) {
+      if (editCache[bookId]) {
+        const row = document.getElementById("book-row-" + bookId);
+        row.innerHTML = editCache[bookId];
+        delete editCache[bookId];
+      } else {
+        fetchBooks();
+      }
+    }
+
+    async function fetchBorrowRequests() {
+      const borrowTableBody = document.querySelector('#borrow-requests-table tbody');
+      const statusEl = document.getElementById('borrow-requests-status');
+      borrowTableBody.innerHTML = '';
+      if (statusEl) statusEl.textContent = 'Po ngarkohen kërkesat…';
+      try {
+        const response = await fetch(`${BORROW_REQUESTS_URL}.json`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        borrowRequestsData = data && typeof data === 'object' ? data : {};
+
+        const entries = Object.entries(borrowRequestsData);
+        if (entries.length) {
+          entries.forEach(([id, request]) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+            <td>${request.bookTitle ?? ''}</td>
+            <td>${request.username ?? request.borrowerName ?? ''}</td>
+            <td>${request.borrowerClass ?? request.class ?? ''}</td>
+            <td>${[request.date, request.time].filter(Boolean).join(' ') || '—'}</td>
+            <td>${translateStatus(request.status)}</td>
+            <td>
+              <button type="button" onclick="approveRequest('${id}')" class="delete">Mirato</button>
+              <button type="button" onclick="rejectRequest('${id}')" class="delete">Refuzo</button>
+              <button type="button" onclick="deleteBorrowRequest('${id}')" class="delete">Fshi</button>
+            </td>`;
+            borrowTableBody.appendChild(row);
+          });
+          if (statusEl) statusEl.textContent = `${entries.length} kërkes${entries.length === 1 ? 'ë' : 'a'} në total.`;
+        } else {
+          if (statusEl) statusEl.textContent = 'Nuk ka kërkesa për tërheqje për momentin.';
+        }
+      } catch (error) {
+        console.error('Gabim gjatë marrjes së kërkesave:', error);
+        borrowTableBody.innerHTML = '<tr><td colspan="6">Nuk u ngarkuan kërkesat. Provoni përsëri.</td></tr>';
+        if (statusEl) statusEl.textContent = 'Lidhja me bazën e të dhënave dështoi. Provoni sërish.';
+      }
+    }
+
+    async function approveRequest(requestId) {
+      await updateBorrowRequestStatus(requestId, 'Approved');
+    }
+
+    async function rejectRequest(requestId) {
+      await updateBorrowRequestStatus(requestId, 'Rejected');
+    }
+
+    async function updateBorrowRequestStatus(requestId, status) {
+      try {
+        await fetch(`${BORROW_REQUESTS_URL}/${requestId}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        alert(`Kërkesa u ${status.toLowerCase()} me sukses!`);
+        fetchBorrowRequests();
+      } catch (error) {
+        console.error("Gabim gjatë ndryshimit të statusit të kërkesës:", error);
+      }
+    }
+
+    async function deleteBorrowRequest(requestId) {
+      if (!confirm('A jeni të sigurt për fshirjen e kësaj kërkese?')) return;
+      try {
+        await fetch(`${BORROW_REQUESTS_URL}/${requestId}.json`, { method: 'DELETE' });
+        alert('Kërkesa u fshi me sukses!');
+        fetchBorrowRequests();
+      } catch (error) {
+        console.error("Gabim gjatë fshirjes së kërkesës:", error);
+        alert("Gabim gjatë fshirjes së kërkesës.");
+      }
+    }
+
+    async function fetchStudents() {
+      const response = await fetch(`${STUDENTS_DB_URL}.json`);
+      const data = await response.json();
+      const studentTableBody = document.querySelector('#students-table tbody');
+      studentTableBody.innerHTML = '';
+      if (data) {
+        Object.entries(data).forEach(([id, student]) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${student.name}</td>
+            <td>${student.class}</td>
+            <td><button type="button" onclick="deleteStudent('${id}')" class="delete">Fshi</button></td>`;
+          studentTableBody.appendChild(row);
+        });
+      }
+    }
+
+    async function addStudent() {
+      const name = document.getElementById('student-name').value.trim();
+      const studentClass = document.getElementById('student-class').value.trim();
+      if (!name || !studentClass) {
+        alert('Ju lutem plotësoni të gjitha fushat!');
+        return;
+      }
+      const studentData = { name, class: studentClass };
+      try {
+        await fetch(`${STUDENTS_DB_URL}.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(studentData)
+        });
+        alert('Nxënësi u shtua me sukses!');
+        fetchStudents();
+      } catch (error) {
+        console.error('Gabim gjatë shtimit të nxënësit:', error);
+      }
+    }
+
+    async function deleteStudent(studentId) {
+      if (!confirm('A jeni të sigurt që dëshironi të fshini këtë nxënës?')) return;
+      try {
+        await fetch(`${STUDENTS_DB_URL}/${studentId}.json`, { method: 'DELETE' });
+        alert('Nxënësi u fshi me sukses!');
+        fetchStudents();
+      } catch (error) {
+        console.error('Gabim gjatë fshirjes së nxënësit:', error);
+      }
+    }
+
+    function csvEscape(value) {
+      if (value === null || value === undefined) return '';
+      const str = String(value);
+      const mustQuote = /[",\r\n;]/.test(str);
+      const escaped = str.replace(/"/g, '""');
+      return mustQuote ? `"${escaped}"` : escaped;
+    }
+
+    function rowsToCSV(rows) {
+      return rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+    }
+
+    function timestampForFilename() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    function downloadCSV(filename, csvContent) {
+      const BOM = '\uFEFF';
+      const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportBorrowRequestsCSV() {
+      try {
+        let data = borrowRequestsData;
+        if (!data || !Object.keys(data).length) {
+          const res = await fetch(`${BORROW_REQUESTS_URL}.json`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+          borrowRequestsData = data && typeof data === 'object' ? data : {};
+        }
+        const entries = Object.entries(borrowRequestsData);
+        if (!entries.length) {
+          alert('Nuk ka kërkesa për të eksportuar.');
+          return;
+        }
+        const header = ['ID', 'Libri', 'Nxënësi', 'Klasa', 'Data', 'Ora', 'Statusi'];
+        const rows = entries.map(([id, r]) => [
+          id,
+          r && r.bookTitle != null ? r.bookTitle : '',
+          r ? (r.username ?? r.borrowerName ?? '') : '',
+          r ? (r.borrowerClass ?? r.class ?? '') : '',
+          r && r.date != null ? r.date : '',
+          r && r.time != null ? r.time : '',
+          r ? translateStatus(r.status) : ''
+        ]);
+        const csv = rowsToCSV([header, ...rows]);
+        downloadCSV(`kerkesa-huazimi_${timestampForFilename()}.csv`, csv);
+      } catch (err) {
+        console.error('Eksportimi i kërkesave dështoi:', err);
+        alert('Eksportimi i kërkesave dështoi. Provoni sërish.');
+      }
+    }
+
+    async function exportBooksCSV() {
+      try {
+        let data = booksData;
+        if (!data || !Object.keys(data).length) {
+          const res = await fetch(`${BOOKS_DB_URL}.json`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+          booksData = data && typeof data === 'object' ? data : {};
+        }
+        const entries = Object.entries(booksData);
+        if (!entries.length) {
+          alert('Katalogu është bosh — nuk ka libra për të eksportuar.');
+          return;
+        }
+        const header = ['ID', 'Titulli', 'Autori', 'Zhanri', 'Përshkrimi', 'Rekomanduar për', 'Sasia'];
+        const rows = entries.map(([id, b]) => [
+          id,
+          b && b.title != null ? b.title : '',
+          b && b.author != null ? b.author : '',
+          b && b.genre != null ? b.genre : '',
+          b && b.description != null ? b.description : '',
+          b && b.recommended != null ? b.recommended : '',
+          b && b.quantity != null ? b.quantity : ''
+        ]);
+        const csv = rowsToCSV([header, ...rows]);
+        downloadCSV(`katalogu-librave_${timestampForFilename()}.csv`, csv);
+      } catch (err) {
+        console.error('Eksportimi i katalogut dështoi:', err);
+        alert('Eksportimi i katalogut dështoi. Provoni sërish.');
+      }
+    }
+
+    function computeLibraryStats(booksRaw, requestsRaw) {
+      const books = booksRaw && typeof booksRaw === 'object' ? booksRaw : {};
+      const requests = requestsRaw && typeof requestsRaw === 'object' ? requestsRaw : {};
+
+      let titleCount = 0;
+      let copySum = 0;
+      let titlesOutOfStock = 0;
+      let waitlistEntries = 0;
+      const genreCounts = {};
+      const gradeCounts = {};
+
+      Object.values(books).forEach((book) => {
+        if (!book || typeof book !== 'object') return;
+        titleCount++;
+        const qty = parseInt(book.quantity, 10);
+        copySum += Number.isFinite(qty) ? qty : 0;
+        if (!Number.isFinite(qty) || qty < 1) titlesOutOfStock++;
+
+        const g = (book.genre != null && String(book.genre).trim())
+          ? String(book.genre).trim()
+          : 'Pa zhanër të përcaktuar';
+        genreCounts[g] = (genreCounts[g] || 0) + 1;
+
+        const rec = book.recommended != null && String(book.recommended).trim() !== ''
+          ? String(book.recommended).trim()
+          : '—';
+        gradeCounts[rec] = (gradeCounts[rec] || 0) + 1;
+
+        const wl = book.waitlist;
+        if (wl && typeof wl === 'object') {
+          waitlistEntries += Object.keys(wl).length;
+        }
+      });
+
+      const statusBuckets = {
+        pending: 0,
+        approved: 0,
+        rejected: 0,
+        returned: 0,
+        other: 0
+      };
+
+      Object.values(requests).forEach((req) => {
+        if (!req || typeof req !== 'object') return;
+        const s = (req.status != null ? String(req.status) : '').toLowerCase().trim();
+        if (Object.prototype.hasOwnProperty.call(statusBuckets, s)) statusBuckets[s]++;
+        else statusBuckets.other++;
+      });
+
+      return {
+        titleCount,
+        copySum,
+        titlesOutOfStock,
+        waitlistEntries,
+        genreCounts,
+        gradeCounts,
+        statusBuckets,
+        requestTotal: Object.keys(requests).length
+      };
+    }
+
+    function sortCountsDescending(countMap) {
+      return Object.entries(countMap).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderBarChart(container, pairs, emptyMsg) {
+      container.innerHTML = '';
+      if (!pairs.length) {
+        const p = document.createElement('p');
+        p.className = 'analytics-empty';
+        p.textContent = emptyMsg;
+        container.appendChild(p);
+        return;
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'bar-chart';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', 'Grafik shtyllash');
+      container.appendChild(wrap);
+
+      const max = pairs[0][1];
+      pairs.forEach(([label, count]) => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        const pct = max ? Math.round((count / max) * 100) : 0;
+        row.innerHTML =
+          '<span class="bar-label"></span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<span class="bar-count"></span>';
+        row.querySelector('.bar-label').textContent = label;
+        row.querySelector('.bar-count').textContent = String(count);
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderAnalytics(stats) {
+      const cards = document.getElementById('analytics-cards');
+      cards.innerHTML = '';
+
+      const cardDefs = [
+        ['Tituj librash', stats.titleCount],
+        ['Kopje totale', stats.copySum],
+        ['Tituj pa kopje', stats.titlesOutOfStock],
+        ['Regjistre kërkesash', stats.requestTotal],
+        [STATUS_LABELS.pending.card,  stats.statusBuckets.pending],
+        [STATUS_LABELS.approved.card, stats.statusBuckets.approved],
+        [STATUS_LABELS.returned.card, stats.statusBuckets.returned],
+        [STATUS_LABELS.rejected.card, stats.statusBuckets.rejected],
+        ['Radhë pritjeje', stats.waitlistEntries]
+      ];
+
+      cardDefs.forEach(([label, val]) => {
+        const el = document.createElement('div');
+        el.className = 'stat-card';
+        el.innerHTML = '<div class="stat-value"></div><div class="stat-label"></div>';
+        el.querySelector('.stat-value').textContent = String(val);
+        el.querySelector('.stat-label').textContent = label;
+        cards.appendChild(el);
+      });
+
+      const statusPairs = [
+        [STATUS_LABELS.pending.card,  stats.statusBuckets.pending],
+        [STATUS_LABELS.approved.card, stats.statusBuckets.approved],
+        [STATUS_LABELS.returned.card, stats.statusBuckets.returned],
+        [STATUS_LABELS.rejected.card, stats.statusBuckets.rejected]
+      ];
+      if (stats.statusBuckets.other > 0) {
+        statusPairs.push(['Të tjera / pa status', stats.statusBuckets.other]);
+      }
+
+      renderBarChart(
+        document.getElementById('analytics-status-bars'),
+        statusPairs.filter(([, n]) => n > 0),
+        'Nuk ka ende kërkesa për huazim.'
+      );
+
+      renderBarChart(
+        document.getElementById('analytics-genre-bars'),
+        sortCountsDescending(stats.genreCounts),
+        'Nuk ka tituj në katalog.'
+      );
+
+      renderBarChart(
+        document.getElementById('analytics-grade-bars'),
+        sortCountsDescending(stats.gradeCounts),
+        'Nuk ka të dhëna për klasën e rekomanduar.'
+      );
+    }
+
+    async function loadAnalytics(showBusy) {
+      const msg = document.getElementById('analytics-status-msg');
+      msg.textContent = showBusy
+        ? 'Po përditësohen statistikat, ju lutem prisni një moment…'
+        : 'Po ngarkohen statistikat e bibliotekës…';
+      try {
+        const [booksRes, reqRes] = await Promise.all([
+          fetch(`${BOOKS_DB_URL}.json`),
+          fetch(`${BORROW_REQUESTS_URL}.json`)
+        ]);
+        if (!booksRes.ok) throw new Error(`HTTP ${booksRes.status} (libra)`);
+        if (!reqRes.ok) throw new Error(`HTTP ${reqRes.status} (kërkesa)`);
+        const booksJson = await booksRes.json();
+        const reqJson = await reqRes.json();
+
+        booksData = booksJson || {};
+        borrowRequestsData = reqJson || {};
+
+        renderAnalytics(computeLibraryStats(booksJson, reqJson));
+        msg.textContent = showBusy ? 'Statistikat u përditësuan.' : '';
+      } catch (err) {
+        console.error('Statistikat:', err);
+        msg.textContent = 'Statistikat nuk u ngarkuan. Kontrolloni lidhjen me internetin dhe provoni sërish.';
+      }
+    }
+
+    function translateStatus(status) {
+      const key = (status != null ? String(status) : '').toLowerCase().trim();
+      if (STATUS_LABELS[key]) return STATUS_LABELS[key].row;
+      return status != null && String(status).trim() !== '' ? String(status) : '—';
+    }
+
+  </script>
+</body>
+
+</html>
